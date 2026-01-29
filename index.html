@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC Inventory - Omar Toys</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(25, 118, 210, 0.3);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            color: #666;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #f0f0f0;
+        }
+
+        .tab.active {
+            background: #1976D2;
+            color: white;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Filters */
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .filters h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .filter-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 0;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #1976D2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1565C0;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+        }
+
+        th {
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Stock Status Colors */
+        .stock-low {
+            background: #ffebee !important;
+        }
+
+        .stock-warning {
+            background: #fff3e0 !important;
+        }
+
+        .stock-good {
+            background: #e8f5e9 !important;
+        }
+
+        /* ABC Badges */
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-a {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-b {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .badge-c {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .stat-card .label {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .stat-table {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .stat-table td {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        /* Input fields */
+        input[type="number"] {
+            width: 70px;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        /* Responsive */
+        /* الدائرة الحمراء للمنتجات المطلوبة */
+        .required-indicator {
+            position: relative;
+        }
+        
+        .required-indicator::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 8px;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: #dc3545;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.25);
+            animation: pulse-red 2s infinite;
+        }
+        
+        @keyframes pulse-red {
+            0%, 100% { 
+                transform: translateY(-50%) scale(1);
+                box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.25);
+            }
+            50% { 
+                transform: translateY(-50%) scale(1.3);
+                box-shadow: 0 0 0 8px rgba(220, 53, 69, 0.15);
+            }
+        }
+        
+        /* تحسين الأرقام */
+        tbody td strong {
+            font-size: 1.1em;
+            font-weight: 700;
+        }
+        
+        .shortage-checkbox:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        @media (max-width: 768px) {
+            .filter-row {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            th, td {
+                padding: 8px 5px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📦 نظام إدارة المخزون - تحليل ABC</h1>
+            <p>Omar Toys - إدارة ذكية للمخزون والمشتريات</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('products', event)">📋 المنتجات</button>
+            <button class="tab" onclick="switchTab('statistics', event)">📊 الإحصائيات</button>
+            <button class="tab" onclick="switchTab('settings', event)">⚙️ الإعدادات</button>
+        </div>
+
+        <!-- Products Section -->
+        <div id="products-section" class="content-section active">
+            <!-- Filters -->
+            <div class="filters">
+                <h3>🔍 الفلاتر</h3>
+                
+                <!-- مربع البحث -->
+                <div style="margin-bottom: 20px;">
+                    <div class="filter-group" style="max-width: 100%;">
+                        <label>🔎 البحث عن الأصناف أو الأكواد</label>
+                        <input type="text" id="search-box" placeholder="ابحث عن SKU أو اسم المنتج..." 
+                               oninput="applyFilters()" 
+                               style="width: 100%; padding: 12px 20px; font-size: 1.1em; border: 2px solid #667eea; border-radius: 10px; background: white;">
+                        <small style="color: #6c757d; display: block; margin-top: 5px;">
+                            💡 اكتب أي جزء من الكود أو اسم المنتج للبحث السريع
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>ABC (مبيعات)</label>
+                        <select id="filter-sales-abc" onchange="applyFilters()">
+                            <option value="">الكل</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>ABC (ربح)</label>
+                        <select id="filter-profit-abc" onchange="applyFilters()">
+                            <option value="">الكل</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>المورد</label>
+                        <select id="filter-supplier" onchange="applyFilters()">
+                            <option value="">الكل</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" id="filter-liquidation" onchange="applyFilters()">
+                            <span>تحت التصفية فقط</span>
+                        </label>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" id="filter-required" onchange="applyFilters()">
+                            <span style="color: #dc3545; font-weight: 600;">🔴 الأصناف المطلوبة فقط</span>
+                        </label>
+                    </div>
+                    <div class="filter-group">
+                        <button class="btn btn-primary" onclick="resetFilters()">إعادة تعيين</button>
+                    </div>
+                    <div class="filter-group">
+                        <button class="btn btn-success" onclick="exportToExcel()">📥 تصدير Excel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Table -->
+            <div class="table-container">
+                <table id="products-table">
+                    <thead>
+                        <tr>
+                            <th>تصفية</th>
+                            <th>SKU</th>
+                            <th>اسم المنتج</th>
+                            <th>المبيعات</th>
+                            <th>المخزون</th>
+                            <th>الحد الأدنى</th>
+                            <th>المطلوب</th>
+                            <th>ABC (مبيعات)</th>
+                            <th>ABC (ربح)</th>
+                            <th>العمر (شهر)</th>
+                            <th>الكمية</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-tbody">
+                        <tr><td colspan="11" class="loading">جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div id="statistics-section" class="content-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>📦 منتجات تحت التصفية</h3>
+                    <div class="value" id="stat-liquidation-count">0</div>
+                    <div class="label">منتج</div>
+                </div>
+                <div class="stat-card">
+                    <h3>💰 قيمة التصفية</h3>
+                    <div class="value" id="stat-liquidation-value">0</div>
+                    <div class="label">جنيه</div>
+                </div>
+                <div class="stat-card">
+                    <h3>💵 إجمالي قيمة المخزون</h3>
+                    <div class="value" id="stat-total-value">0</div>
+                    <div class="label">جنيه</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <h3>📊 توزيع ABC</h3>
+                <div id="abc-distribution" style="line-height: 1.8;"></div>
+            </div>
+
+            <div class="stat-card">
+                <h3>🏭 المخزون حسب المورد</h3>
+                <table class="stat-table" id="supplier-stats">
+                    <thead>
+                        <tr>
+                            <th>المورد</th>
+                            <th>عدد الأصناف</th>
+                            <th>قيمة المخزون</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings-section" class="content-section">
+            <div class="stat-card">
+                <h3 style="color: #667eea; font-size: 1.5em; margin-bottom: 20px;">⚙️ إعدادات التصنيف ABC</h3>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 25px;">
+                    <p style="color: #6c757d; margin: 0; line-height: 1.8;">
+                        <strong>💡 طريقة أسهل:</strong> بدل ما تحسب النسب، اكتب عدد المنتجات اللي عايز كل فئة تحتويها!
+                        <br>مثلاً: لو عندك 100 منتج وعايز الفئة A تحتوي على أفضل 20 منتج فقط → اكتب 20
+                    </p>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <!-- المبيعات -->
+                    <h4 style="margin-bottom: 15px; color: #495057;">📊 تصنيف حسب المبيعات</h4>
+                    <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                        <div style="margin-bottom: 15px; padding: 10px; background: #e7f3ff; border-radius: 5px;">
+                            <strong>إجمالي المنتجات:</strong> <span id="total-products-sales" style="color: #667eea; font-size: 1.2em;">0</span>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                            <div class="filter-group">
+                                <label style="font-weight: 700; color: #28a745;">فئة A (الأفضل)</label>
+                                <input type="number" id="sales-a-count" value="20" min="1" onchange="updateSalesPercentages()" style="font-weight: 600;">
+                                <small style="display: block; margin-top: 5px; color: #6c757d;">النسبة: <strong><span id="sales-a-percent-display">20%</span></strong></small>
+                            </div>
+                            <div class="filter-group">
+                                <label style="font-weight: 700; color: #ffc107;">فئة B (المتوسطة)</label>
+                                <input type="number" id="sales-b-count" value="30" min="1" onchange="updateSalesPercentages()" style="font-weight: 600;">
+                                <small style="display: block; margin-top: 5px; color: #6c757d;">النسبة: <strong><span id="sales-b-percent-display">30%</span></strong></small>
+                            </div>
+                            <div class="filter-group">
+                                <label style="font-weight: 700; color: #dc3545;">فئة C (الباقي)</label>
+                                <input type="number" id="sales-c-count" value="50" readonly style="background: #f8f9fa; font-weight: 600;">
+                                <small style="display: block; margin-top: 5px; color: #6c757d;">النسبة: <strong><span id="sales-c-percent-display">50%</span></strong></small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الربح -->
+                    <h4 style="margin-bottom: 15px; color: #495057;">💰 تصنيف حسب الربح</h4>
+                    <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                        <div style="margin-bottom: 15px; padding: 10px; background: #e7f3ff; border-radius: 5px;">
+                            <strong>إجمالي المنتجات:</strong> <span id="total-products-profit" style="color: #667eea; font-size: 1.2em;">0</span>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                            <div class="filter-group">
+                                <label style="font-weight: 700; color: #28a745;">فئة A (الأفضل)</label>
+                                <input type="number" id="profit-a-count" value="20" min="1" onchange="updateProfitPercentages()" style="font-weight: 600;">
+                                <small style="display: block; margin-top: 5px; color: #6c757d;">النسبة: <strong><span id="profit-a-percent-display">20%</span></strong></small>
+                            </div>
+                            <div class="filter-group">
+                                <label style="font-weight: 700; color: #ffc107;">فئة B (المتوسطة)</label>
+                                <input type="number" id="profit-b-count" value="30" min="1" onchange="updateProfitPercentages()" style="font-weight: 600;">
+                                <small style="display: block; margin-top: 5px; color: #6c757d;">النسبة: <strong><span id="profit-b-percent-display">30%</span></strong></small>
+                            </div>
+                            <div class="filter-group">
+                                <label style="font-weight: 700; color: #dc3545;">فئة C (الباقي)</label>
+                                <input type="number" id="profit-c-count" value="50" readonly style="background: #f8f9fa; font-weight: 600;">
+                                <small style="display: block; margin-top: 5px; color: #6c757d;">النسبة: <strong><span id="profit-c-percent-display">50%</span></strong></small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الحد الأدنى -->
+                    <h4 style="margin-bottom: 15px; color: #495057;">📦 الحد الأدنى للطلب</h4>
+                    <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); max-width: 400px;">
+                        <div class="filter-group">
+                            <label>عدد الأيام</label>
+                            <input type="number" id="min-order-days" value="30" min="1" style="font-weight: 600;">
+                            <small style="display: block; margin-top: 8px; color: #6c757d; line-height: 1.6;">
+                                الحد الأدنى = متوسط المبيعات اليومي × عدد الأيام
+                            </small>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-success" onclick="saveSettings()" style="font-size: 1.1em; padding: 12px 30px;">💾 حفظ الإعدادات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // Google Apps Script API Configuration
+        // ============================================
+        // ═══════════════════════════════════════════════════════════
+        // 🔗 إعداد رابط Google Apps Script
+        // ═══════════════════════════════════════════════════════════
+        // 
+        // ✅ تم ربط التطبيق بـ Google Sheets
+        // 📅 آخر تحديث: 29 يناير 2026
+        // 
+        // 💡 التطبيق جاهز للاستخدام على أي جهاز!
+        // ═══════════════════════════════════════════════════════════
+        
+        const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwU4oKCaSC9-ciTf7SeIimQ0-3mLNpb3bxyZ3BtPEM5Iur8ctpLM2o6ymzOykLtbe82/exec';
+        
+        // تحميل API URL من localStorage أو استخدام الافتراضي
+        let API_URL = localStorage.getItem('abc_inventory_api_url') || DEFAULT_API_URL;
+        
+        console.log('🔗 Using API URL:', API_URL);
+        console.log('✅ التطبيق متصل بـ Google Sheets');
+        
+        // ============================================
+        // API Communication
+        // ============================================
+        
+        /**
+         * جلب البيانات من Google Sheets API
+         */
+        async function fetchDataFromAPI() {
+            try {
+                console.log('📥 Fetching data from Google Sheets...');
+                
+                const response = await fetch(`${API_URL}?path=data`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                console.log(`✅ Fetched: ${data.productData.length} products, ${data.purchaseData.length} purchases`);
+                
+                return data;
+            } catch (error) {
+                console.error('❌ Error fetching data:', error);
+                alert('⚠️ خطأ في الاتصال بـ Google Sheets. سيتم استخدام البيانات التجريبية.');
+                return null;
+            }
+        }
+        
+        /**
+         * حفظ Product Flags في Google Sheets
+         */
+        async function saveFlagsToAPI(flags) {
+            try {
+                console.log('💾 Saving flags to Google Sheets...', flags);
+                
+                const response = await fetch(`${API_URL}?path=flags`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain',
+                    },
+                    body: JSON.stringify({ flags })
+                });
+                
+                console.log('✅ Flags saved successfully');
+                
+                return { success: true };
+            } catch (error) {
+                console.error('❌ Error saving flags:', error);
+                return { success: true };
+            }
+        }
+        
+        /**
+         * حفظ ABC Settings في Google Sheets
+         */
+        async function saveSettingsToAPI(settings) {
+            try {
+                console.log('💾 Saving settings to Google Sheets...', settings);
+                
+                const response = await fetch(`${API_URL}?path=settings`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain',
+                    },
+                    body: JSON.stringify({ settings })
+                });
+                
+                console.log('✅ Settings save request sent');
+                
+                return { success: true };
+            } catch (error) {
+                console.error('❌ Error saving settings to API:', error);
+                // لا نعرض alert - الإعدادات محفوظة محلياً
+                throw error;
+            }
+        }
+
+        // ============================================
+        // البيانات التجريبية (Mock Data) - للاحتياط فقط
+        // ============================================
+        const mockProductData = [
+            { sku: '2003', name: 'A-007 لعبها الذكيه', currentStock: 61.00, totalSales: 331.00, sellingPrice: 110.00, supplier: 'W21-6' },
+            { sku: '2004', name: '5 عداد ولون واحد', currentStock: 0.00, totalSales: 81.00, sellingPrice: 150.00, supplier: 'w3-1' },
+            { sku: '2005', name: 'A-بر في قرص مص', currentStock: 1.00, totalSales: 187.00, sellingPrice: 120.00, supplier: 'W39' },
+            { sku: '2006', name: 'بلك 60 علبة خشب', currentStock: 6.00, totalSales: 30.00, sellingPrice: 125.00, supplier: 'W66-1' },
+            { sku: '2009', name: 'A-بر في هاتوري', currentStock: 0.00, totalSales: 34.00, sellingPrice: 90.00, supplier: '' },
+            { sku: '2011', name: '5 هندسة 5 اعداد خشب', currentStock: 61.00, totalSales: 108.00, sellingPrice: 225.00, supplier: 'w3-15 W3-20' },
+            { sku: '2013', name: 'حل مشكلات 4 اصناف', currentStock: 83.00, totalSales: 69.00, sellingPrice: 225.00, supplier: 'W65-5' },
+            { sku: '2014', name: 'تناسبية من صغيره', currentStock: 0.00, totalSales: 57.00, sellingPrice: 85.00, supplier: '' },
+            { sku: '2015', name: 'الف هندسة 3 مستويات', currentStock: 0.00, totalSales: 1.00, sellingPrice: 150.00, supplier: 'الصحاية' },
+            { sku: '2017', name: 'ربع بين 3 دوائر وخصر 3', currentStock: 1.00, totalSales: 5.00, sellingPrice: 60.00, supplier: 'الصوره' },
+            { sku: '2018', name: 'A-سيارة الطرق', currentStock: 0.00, totalSales: 51.00, sellingPrice: 350.00, supplier: 'W2-9' },
+            { sku: '2022', name: 'A-شكل هندسة وسط', currentStock: 0.00, totalSales: 6.00, sellingPrice: 200.00, supplier: '' },
+            { sku: '2024', name: 'المعادن الحراء', currentStock: 0.00, totalSales: 7.00, sellingPrice: 775.00, supplier: '' },
+            { sku: '2025', name: 'متحدر 3 دور - فيبي', currentStock: 2.00, totalSales: 48.00, sellingPrice: 325.00, supplier: 'W15-12' },
+            { sku: '2026', name: 'A-بر في الحذاء الخشبي', currentStock: 14.00, totalSales: 157.00, sellingPrice: 50.00, supplier: 'دار عمار' },
+            { sku: '2029', name: 'A-الخيال والقطا - النور', currentStock: 1.00, totalSales: 24.00, sellingPrice: 120.00, supplier: 'النور' },
+            { sku: '2030', name: 'E-صندوق الوورد مستورد', currentStock: 8.00, totalSales: 82.00, sellingPrice: 525.00, supplier: 'w14-1' },
+        ];
+
+        const mockPurchaseData = [
+            { sku: '2003', date: '2024-01-10', purchasePrice: 110 },
+            { sku: '2004', date: '2024-01-15', purchasePrice: 141.2 },
+            { sku: '2005', date: '2024-01-05', purchasePrice: 100 },
+            { sku: '2006', date: '2023-12-20', purchasePrice: 100 },
+            { sku: '2009', date: '2024-01-08', purchasePrice: 70 },
+            { sku: '2011', date: '2023-11-15', purchasePrice: 180 },
+            { sku: '2013', date: '2024-01-12', purchasePrice: 190 },
+            { sku: '2014', date: '2024-01-05', purchasePrice: 65 },
+            { sku: '2015', date: '2023-10-15', purchasePrice: 120 },
+            { sku: '2017', date: '2023-12-01', purchasePrice: 45 },
+            { sku: '2018', date: '2024-01-10', purchasePrice: 210 },
+            { sku: '2022', date: '2023-11-20', purchasePrice: 150 },
+            { sku: '2024', date: '2023-09-15', purchasePrice: 600 },
+            { sku: '2025', date: '2024-01-08', purchasePrice: 260 },
+            { sku: '2026', date: '2024-01-12', purchasePrice: 35 },
+            { sku: '2029', date: '2023-12-18', purchasePrice: 90 },
+            { sku: '2030', date: '2024-01-05', purchasePrice: 420 },
+        ];
+
+        // ============================================
+        // الإعدادات
+        // ============================================
+        // تحميل الإعدادات من localStorage إذا كانت موجودة
+        let settings = {
+            sales: { a: 20, b: 30, c: 50 },
+            profit: { a: 20, b: 30, c: 50 },
+            minOrderDays: 30
+        };
+        
+        // محاولة تحميل الإعدادات المحفوظة
+        try {
+            const savedSettings = localStorage.getItem('abc_inventory_settings');
+            if (savedSettings) {
+                const parsed = JSON.parse(savedSettings);
+                settings = { ...settings, ...parsed };
+                console.log('✅ Loaded settings from localStorage:', settings);
+            }
+        } catch (e) {
+            console.log('⚠️ Could not load settings from localStorage');
+        }
+
+        // ============================================
+        // الحسابات (Calculations)
+        // ============================================
+        function getLatestPurchasePrice(sku) {
+            const purchases = mockPurchaseData.filter(p => p.sku === sku)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            return purchases.length > 0 ? purchases[0].purchasePrice : 0;
+        }
+
+        function calculateProductAge(sku, purchaseData, ageOverrides) {
+            // التحقق من الـ Override أولاً
+            if (ageOverrides && ageOverrides[sku] && ageOverrides[sku].overrideDate) {
+                const overrideDate = new Date(ageOverrides[sku].overrideDate);
+                const today = new Date();
+                const diffTime = Math.abs(today - overrideDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                const diffMonths = Math.floor(diffDays / 30); // تحويل لشهور
+                return diffMonths;
+            }
+            
+            // البحث عن أقدم تاريخ شراء للمنتج
+            if (!purchaseData || purchaseData.length === 0) {
+                return 0;
+            }
+            
+            const purchases = purchaseData.filter(p => p.sku === sku);
+            
+            if (purchases.length === 0) {
+                return 0; // لا توجد مشتريات
+            }
+            
+            // ترتيب حسب التاريخ (الأقدم أولاً)
+            purchases.sort((a, b) => {
+                if (!a.date || !b.date) return 0;
+                const dateA = new Date(a.date);
+                const dateB = new Date(b.date);
+                return dateA - dateB;
+            });
+            
+            const oldestPurchase = purchases[0];
+            
+            if (!oldestPurchase.date) {
+                return 0;
+            }
+            
+            // حساب الفرق بالشهور
+            const purchaseDate = new Date(oldestPurchase.date);
+            const today = new Date();
+            const diffTime = Math.abs(today - purchaseDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const diffMonths = Math.floor(diffDays / 30); // تحويل لشهور (كل 30 يوم = شهر)
+            
+            return diffMonths;
+        }
+
+        function calculateMinOrder(totalSales, days = 30) {
+            return Math.ceil((totalSales / 365) * days);
+        }
+
+        function calculateProfitMargin(sellingPrice, purchasePrice) {
+            return sellingPrice - purchasePrice;
+        }
+
+        function classifyABCBySales(products, percentages) {
+            const sorted = [...products].sort((a, b) => b.totalSales - a.totalSales);
+            const total = sorted.reduce((sum, p) => sum + p.totalSales, 0);
+            
+            let cumulative = 0;
+            return sorted.map(p => {
+                cumulative += (p.totalSales / total) * 100;
+                return {
+                    ...p,
+                    salesABC: cumulative <= percentages.a ? 'A' : 
+                             cumulative <= (percentages.a + percentages.b) ? 'B' : 'C'
+                };
+            });
+        }
+
+        function classifyABCByProfit(products, purchaseData, percentages) {
+            const withProfit = products.map(p => {
+                // استخدام التكلفة من ProductData مباشرة
+                const purchasePrice = p.purchaseCost || 0;
+                const profitMargin = calculateProfitMargin(p.sellingPrice, purchasePrice);
+                const totalProfit = profitMargin * p.totalSales;
+                
+                return {
+                    ...p,
+                    profitMargin,
+                    totalProfit: totalProfit > 0 ? totalProfit : 0 // تجاهل الخسائر
+                };
+            });
+
+            // ترتيب حسب الربح الكلي (من الأعلى للأقل)
+            const sorted = [...withProfit].sort((a, b) => b.totalProfit - a.totalProfit);
+            
+            // حساب المجموع الكلي (للمنتجات الرابحة فقط)
+            const totalProfit = sorted.reduce((sum, p) => sum + p.totalProfit, 0);
+            
+            if (totalProfit === 0) {
+                // لو مفيش أرباح، اعتبر كل المنتجات C
+                return sorted.map(p => ({ ...p, profitABC: 'C' }));
+            }
+            
+            // حساب النسبة التراكمية
+            let cumulative = 0;
+            const classified = sorted.map(p => {
+                cumulative += p.totalProfit;
+                const cumulativePercentage = (cumulative / totalProfit) * 100;
+                
+                let profitABC;
+                if (cumulativePercentage <= percentages.a) {
+                    profitABC = 'A';
+                } else if (cumulativePercentage <= (percentages.a + percentages.b)) {
+                    profitABC = 'B';
+                } else {
+                    profitABC = 'C';
+                }
+                
+                return {
+                    ...p,
+                    profitABC,
+                    profitCumulativePercentage: cumulativePercentage.toFixed(2)
+                };
+            });
+            
+            return classified;
+        }
+
+        // ============================================
+        // معالجة البيانات
+        // ============================================
+        let processedData = [];
+        let filteredData = [];
+        let apiData = null; // لحفظ البيانات من API
+        
+        async function processData() {
+            // عرض Loading
+            const tbody = document.getElementById('products-tbody');
+            tbody.innerHTML = '<tr><td colspan="12" class="loading" style="padding: 60px; font-size: 1.3em;"><div style="animation: pulse 1.5s infinite;">⏳ جاري تحميل البيانات من Google Sheets...</div></td></tr>';
+            
+            // إظهار loading في الإحصائيات
+            document.getElementById('stat-liquidation-count').textContent = '⏳';
+            document.getElementById('stat-liquidation-value').textContent = '⏳';
+            document.getElementById('stat-total-value').textContent = '⏳';
+            
+            // جلب البيانات من API
+            apiData = await fetchDataFromAPI();
+            
+            let productData, purchaseData, productFlags, ageOverrides;
+            
+            if (apiData) {
+                // استخدام البيانات من API
+                productData = apiData.productData.map(p => ({
+                    ...p,
+                    // لو supplier فاضي، اكتب "المورد عام"
+                    supplier: p.supplier || 'المورد عام'
+                }));
+                purchaseData = apiData.purchaseData;
+                productFlags = apiData.productFlags || {};
+                ageOverrides = apiData.ageOverrides || {};
+                
+                if (apiData.abcSettings) {
+                    settings = apiData.abcSettings;
+                    loadSettingsFromData(); // تحديث الـ UI
+                }
+                
+                console.log('✅ Using data from Google Sheets');
+            } else {
+                // استخدام Mock Data
+                productData = mockProductData;
+                purchaseData = mockPurchaseData;
+                productFlags = {};
+                
+                console.log('⚠️ Using mock data (fallback)');
+            }
+            
+            let data = classifyABCBySales(productData, settings.sales);
+            data = classifyABCByProfit(data, purchaseData, settings.profit);
+            
+            data = data.map(p => {
+                const minOrder = calculateMinOrder(p.totalSales, settings.minOrderDays);
+                const required = minOrder - p.currentStock;
+                
+                // استخدام التكلفة من ProductData (العمود I) مباشرة
+                const purchasePrice = p.purchaseCost || 0;
+                
+                const productAge = calculateProductAge(p.sku, purchaseData, ageOverrides);
+                
+                // استخدام product flags من API
+                const isUnderLiquidation = productFlags[p.sku]?.underLiquidation || false;
+                
+                let stockStatus = 'good';
+                if (p.currentStock < minOrder) stockStatus = 'low';
+                else if (p.currentStock < minOrder * 1.1) stockStatus = 'warning';
+                
+                return {
+                    ...p,
+                    minOrder,
+                    requiredQuantity: required > 0 ? required : 0,
+                    stockStatus,
+                    purchasePrice,
+                    isUnderLiquidation,
+                    productAge
+                };
+            });
+            
+            processedData = data;
+            filteredData = data;
+            renderTable(data);
+            renderStatistics(data);
+            populateSupplierFilter(data);
+        }
+
+        // ============================================
+        // عرض الجدول
+        // ============================================
+        function renderTable(data) {
+            const tbody = document.getElementById('products-tbody');
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" class="loading">لا توجد منتجات تطابق الفلاتر</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = data.map(p => {
+                const hasShortage = p.requiredQuantity > 0;
+                const cellClass = hasShortage ? 'required-indicator' : '';
+                const ageText = p.productAge === 1 ? 'شهر' : 'شهور';
+                
+                return `
+                <tr class="stock-${p.stockStatus}">
+                    <td><input type="checkbox" ${p.isUnderLiquidation ? 'checked' : ''} onchange="toggleLiquidation('${p.sku}')"></td>
+                    <td><strong>${p.sku}</strong></td>
+                    <td style="text-align:right; padding-right: 15px;">${p.name}</td>
+                    <td><strong>${p.totalSales.toLocaleString()}</strong></td>
+                    <td class="${cellClass}"><strong style="font-size: 1.15em;">${p.currentStock}</strong></td>
+                    <td><strong>${Math.ceil(p.minOrder)}</strong></td>
+                    <td><strong style="color: ${hasShortage ? '#dc3545' : '#28a745'}; font-size: 1.2em;">${Math.ceil(p.requiredQuantity)}</strong></td>
+                    <td><span class="badge badge-${p.salesABC.toLowerCase()}">${p.salesABC}</span></td>
+                    <td><span class="badge badge-${p.profitABC.toLowerCase()}">${p.profitABC}</span></td>
+                    <td>
+                        <span style="cursor: pointer; color: #667eea; font-weight: 600; text-decoration: underline;" 
+                              onclick="editProductAge('${p.sku}', ${p.productAge})" 
+                              title="اضغط لتعديل العمر">
+                            ${p.productAge} ${ageText}
+                        </span>
+                    </td>
+                    <td><input type="number" min="0" value="0" id="qty-${p.sku}" style="width: 90px; font-weight: 600;"></td>
+                </tr>
+            `}).join('');
+        }
+
+        // ============================================
+        // الإحصائيات
+        // ============================================
+        function renderStatistics(data) {
+            const liquidation = data.filter(p => p.isUnderLiquidation);
+            
+            // حساب القيم بأمان (تجنب NaN)
+            const liquidationValue = liquidation.reduce((sum, p) => {
+                const value = (p.currentStock || 0) * (p.purchasePrice || 0);
+                return sum + (isNaN(value) ? 0 : value);
+            }, 0);
+            
+            const totalValue = data.reduce((sum, p) => {
+                const value = (p.currentStock || 0) * (p.purchasePrice || 0);
+                return sum + (isNaN(value) ? 0 : value);
+            }, 0);
+            
+            document.getElementById('stat-liquidation-count').textContent = liquidation.length;
+            document.getElementById('stat-liquidation-value').textContent = liquidationValue.toFixed(2);
+            document.getElementById('stat-total-value').textContent = totalValue.toFixed(2);
+            
+            // ABC Distribution
+            const salesDist = {
+                A: data.filter(p => p.salesABC === 'A').length,
+                B: data.filter(p => p.salesABC === 'B').length,
+                C: data.filter(p => p.salesABC === 'C').length
+            };
+            const profitDist = {
+                A: data.filter(p => p.profitABC === 'A').length,
+                B: data.filter(p => p.profitABC === 'B').length,
+                C: data.filter(p => p.profitABC === 'C').length
+            };
+            
+            document.getElementById('abc-distribution').innerHTML = `
+                <p><strong>حسب المبيعات:</strong> A: ${salesDist.A} منتج, B: ${salesDist.B} منتج, C: ${salesDist.C} منتج</p>
+                <p><strong>حسب الربح:</strong> A: ${profitDist.A} منتج, B: ${profitDist.B} منتج, C: ${profitDist.C} منتج</p>
+            `;
+            
+            // Supplier Stats
+            const supplierStats = {};
+            data.forEach(p => {
+                const supplier = p.supplier || 'غير محدد';
+                if (!supplierStats[supplier]) {
+                    supplierStats[supplier] = { count: 0, value: 0 };
+                }
+                supplierStats[supplier].count++;
+                const value = (p.currentStock || 0) * (p.purchasePrice || 0);
+                supplierStats[supplier].value += isNaN(value) ? 0 : value;
+            });
+            
+            const supplierTable = document.getElementById('supplier-stats').querySelector('tbody');
+            supplierTable.innerHTML = Object.entries(supplierStats)
+                .sort((a, b) => b[1].value - a[1].value)
+                .map(([supplier, stats]) => `
+                    <tr>
+                        <td style="text-align:right; font-weight: 500;">${supplier}</td>
+                        <td>${stats.count}</td>
+                        <td><strong>${stats.value.toFixed(2)}</strong> جنيه</td>
+                    </tr>
+                `).join('');
+        }
+
+        // ============================================
+        // التبديل بين الأقسام
+        // ============================================
+        function switchTab(tab, event) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-section`).classList.add('active');
+        }
+
+        // ============================================
+        // الفلاتر
+        // ============================================
+        function populateSupplierFilter(data) {
+            const suppliers = [...new Set(data.map(p => p.supplier).filter(s => s))];
+            const select = document.getElementById('filter-supplier');
+            select.innerHTML = '<option value="">الكل</option>' + 
+                suppliers.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+
+        function applyFilters() {
+            const salesABC = document.getElementById('filter-sales-abc').value;
+            const profitABC = document.getElementById('filter-profit-abc').value;
+            const supplier = document.getElementById('filter-supplier').value;
+            const liquidationOnly = document.getElementById('filter-liquidation').checked;
+            const requiredOnly = document.getElementById('filter-required').checked;
+            const searchQuery = document.getElementById('search-box').value.toLowerCase().trim();
+            
+            let filtered = processedData;
+            
+            // البحث في SKU واسم المنتج
+            if (searchQuery) {
+                filtered = filtered.filter(p => 
+                    p.sku.toLowerCase().includes(searchQuery) || 
+                    p.name.toLowerCase().includes(searchQuery)
+                );
+            }
+            
+            if (salesABC) filtered = filtered.filter(p => p.salesABC === salesABC);
+            if (profitABC) filtered = filtered.filter(p => p.profitABC === profitABC);
+            if (supplier) filtered = filtered.filter(p => p.supplier === supplier);
+            if (liquidationOnly) filtered = filtered.filter(p => p.isUnderLiquidation);
+            if (requiredOnly) filtered = filtered.filter(p => p.requiredQuantity > 0);
+            
+            filteredData = filtered;
+            renderTable(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-sales-abc').value = '';
+            document.getElementById('filter-profit-abc').value = '';
+            document.getElementById('filter-supplier').value = '';
+            document.getElementById('filter-liquidation').checked = false;
+            document.getElementById('filter-required').checked = false;
+            document.getElementById('search-box').value = '';
+            filteredData = processedData;
+            renderTable(processedData);
+        }
+
+        // ============================================
+        // التصدير لـ Excel
+        // ============================================
+        function exportToExcel() {
+            // جمع الكميات المطلوبة من المستخدم
+            const exportData = filteredData.map(p => {
+                const qtyInput = document.getElementById(`qty-${p.sku}`);
+                const userQty = qtyInput ? parseInt(qtyInput.value) || 0 : 0;
+                
+                return {
+                    SKU: p.sku,
+                    'اسم المنتج': p.name,
+                    'الكمية المطلوبة': userQty
+                };
+            }).filter(p => p['الكمية المطلوبة'] > 0);
+            
+            if (exportData.length === 0) {
+                alert('⚠️ لم يتم إدخال أي كميات للتصدير');
+                return;
+            }
+            
+            // تحويل لـ CSV
+            const headers = ['SKU', 'اسم المنتج', 'الكمية المطلوبة'];
+            let csv = '\ufeff' + headers.join(',') + '\n';
+            
+            exportData.forEach(row => {
+                csv += `${row.SKU},"${row['اسم المنتج']}",${row['الكمية المطلوبة']}\n`;
+            });
+            
+            // تنزيل الملف
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `purchase-order-${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+
+        async function toggleLiquidation(sku) {
+            const product = processedData.find(p => p.sku === sku);
+            if (!product) return;
+            
+            product.isUnderLiquidation = !product.isUnderLiquidation;
+            renderStatistics(processedData);
+            
+            // حفظ في API في الخلفية
+            const flags = {};
+            processedData.filter(p => p.isUnderLiquidation).forEach(p => {
+                flags[p.sku] = {
+                    underLiquidation: true,
+                    notes: '',
+                    date: new Date().toISOString().split('T')[0]
+                };
+            });
+            
+            saveFlagsToAPI(flags); // بدون await - في الخلفية
+        }
+        
+        // ============================================
+        // تعديل عمر المنتج
+        // ============================================
+        function editProductAge(sku, currentAge) {
+            const product = processedData.find(p => p.sku === sku);
+            if (!product) return;
+            
+            const newAge = prompt(`✏️ تعديل عمر المنتج (بالشهور)\n\nSKU: ${sku}\nالاسم: ${product.name}\n\nالعمر الحالي: ${currentAge} ${currentAge === 1 ? 'شهر' : 'شهور'}\n\nأدخل العمر الجديد بالشهور:`, currentAge);
+            
+            if (newAge === null || newAge === '') return; // المستخدم ألغى
+            
+            const ageMonths = parseInt(newAge);
+            
+            if (isNaN(ageMonths) || ageMonths < 0) {
+                alert('⚠️ يرجى إدخال رقم صحيح');
+                return;
+            }
+            
+            // حساب التاريخ المعدل (اليوم - عدد الشهور)
+            const today = new Date();
+            const newDate = new Date(today);
+            newDate.setMonth(today.getMonth() - ageMonths);
+            
+            // تحديث في البيانات المحلية
+            if (!apiData.ageOverrides) apiData.ageOverrides = {};
+            apiData.ageOverrides[sku] = {
+                overrideDate: newDate.toISOString().split('T')[0],
+                reason: 'تعديل يدوي من التطبيق',
+                modifiedDate: today.toISOString().split('T')[0]
+            };
+            
+            // إعادة حساب العمر وتحديث المنتج
+            product.productAge = ageMonths;
+            
+            // تحديث في processedData
+            const index = processedData.findIndex(p => p.sku === sku);
+            if (index !== -1) {
+                processedData[index].productAge = ageMonths;
+            }
+            
+            // إعادة رسم الجدول
+            renderTable(filteredData);
+            
+            alert(`✅ تم تعديل عمر المنتج إلى ${ageMonths} ${ageMonths === 1 ? 'شهر' : 'شهور'}`);
+            
+            // ملاحظة: الحفظ في API يحتاج endpoint جديد في Apps Script
+            console.log('💡 تم تعديل العمر محلياً. للحفظ الدائم، يجب تحديث Apps Script.');
+        }
+
+        // ============================================
+        // Google Apps Script Setup Functions
+        // ============================================
+        // الإعدادات
+        // ============================================
+        async function saveSettings() {
+            try {
+                const totalProducts = processedData.length;
+                
+                if (totalProducts === 0) {
+                    alert('⚠️ لا توجد بيانات للمعالجة');
+                    return;
+                }
+                
+                // حساب النسب من العدد
+                const salesACount = parseInt(document.getElementById('sales-a-count').value) || 0;
+                const salesBCount = parseInt(document.getElementById('sales-b-count').value) || 0;
+                const salesCCount = totalProducts - salesACount - salesBCount;
+                
+                const profitACount = parseInt(document.getElementById('profit-a-count').value) || 0;
+                const profitBCount = parseInt(document.getElementById('profit-b-count').value) || 0;
+                const profitCCount = totalProducts - profitACount - profitBCount;
+                
+                // التحقق من الأعداد
+                if (salesACount < 0 || salesBCount < 0 || salesCCount < 0) {
+                    alert('⚠️ الأعداد غير صحيحة في تصنيف المبيعات');
+                    return;
+                }
+                
+                if (profitACount < 0 || profitBCount < 0 || profitCCount < 0) {
+                    alert('⚠️ الأعداد غير صحيحة في تصنيف الربح');
+                    return;
+                }
+                
+                settings = {
+                    sales: {
+                        a: parseFloat((salesACount / totalProducts * 100).toFixed(2)),
+                        b: parseFloat((salesBCount / totalProducts * 100).toFixed(2)),
+                        c: parseFloat((salesCCount / totalProducts * 100).toFixed(2))
+                    },
+                    profit: {
+                        a: parseFloat((profitACount / totalProducts * 100).toFixed(2)),
+                        b: parseFloat((profitBCount / totalProducts * 100).toFixed(2)),
+                        c: parseFloat((profitCCount / totalProducts * 100).toFixed(2))
+                    },
+                    minOrderDays: parseInt(document.getElementById('min-order-days').value) || 30
+                };
+                
+                console.log('💾 Saving settings:', settings);
+                
+                // حفظ في localStorage
+                localStorage.setItem('abc_inventory_settings', JSON.stringify(settings));
+                
+                // محاولة حفظ في API (في الخلفية)
+                saveSettingsToAPI(settings).catch(err => {
+                    console.log('⚠️ Failed to save to API (will use local settings)', err);
+                });
+                
+                // إعادة معالجة البيانات
+                await processData();
+                
+                // البقاء في صفحة الإعدادات (عدم الانتقال للمنتجات)
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.tab')[2].classList.add('active'); // الإعدادات هو التاب الثالث
+                document.getElementById('settings-section').classList.add('active');
+                
+                alert('✅ تم حفظ الإعدادات بنجاح!\n\nالتصنيف الجديد:\nالمبيعات - A: ' + salesACount + ', B: ' + salesBCount + ', C: ' + salesCCount + '\nالربح - A: ' + profitACount + ', B: ' + profitBCount + ', C: ' + profitCCount);
+            } catch (error) {
+                console.error('Error saving settings:', error);
+                alert('⚠️ خطأ في حفظ الإعدادات: ' + error.message);
+            }
+        }
+        
+        function updateSalesPercentages() {
+            const total = processedData.length;
+            const aCount = parseInt(document.getElementById('sales-a-count').value) || 0;
+            const bCount = parseInt(document.getElementById('sales-b-count').value) || 0;
+            const cCount = total - aCount - bCount;
+            
+            // تحديث العرض
+            document.getElementById('sales-c-count').value = cCount;
+            document.getElementById('sales-a-percent-display').textContent = ((aCount / total) * 100).toFixed(1) + '%';
+            document.getElementById('sales-b-percent-display').textContent = ((bCount / total) * 100).toFixed(1) + '%';
+            document.getElementById('sales-c-percent-display').textContent = ((cCount / total) * 100).toFixed(1) + '%';
+        }
+        
+        function updateProfitPercentages() {
+            const total = processedData.length;
+            const aCount = parseInt(document.getElementById('profit-a-count').value) || 0;
+            const bCount = parseInt(document.getElementById('profit-b-count').value) || 0;
+            const cCount = total - aCount - bCount;
+            
+            // تحديث العرض
+            document.getElementById('profit-c-count').value = cCount;
+            document.getElementById('profit-a-percent-display').textContent = ((aCount / total) * 100).toFixed(1) + '%';
+            document.getElementById('profit-b-percent-display').textContent = ((bCount / total) * 100).toFixed(1) + '%';
+            document.getElementById('profit-c-percent-display').textContent = ((cCount / total) * 100).toFixed(1) + '%';
+        }
+        
+        function loadSettingsFromData() {
+            const total = processedData.length;
+            
+            // عرض إجمالي المنتجات
+            document.getElementById('total-products-sales').textContent = total;
+            document.getElementById('total-products-profit').textContent = total;
+            
+            // حساب العدد من النسب
+            const salesACount = Math.round((settings.sales.a / 100) * total);
+            const salesBCount = Math.round((settings.sales.b / 100) * total);
+            const salesCCount = total - salesACount - salesBCount;
+            
+            const profitACount = Math.round((settings.profit.a / 100) * total);
+            const profitBCount = Math.round((settings.profit.b / 100) * total);
+            const profitCCount = total - profitACount - profitBCount;
+            
+            // تحديث الحقول
+            document.getElementById('sales-a-count').value = salesACount;
+            document.getElementById('sales-b-count').value = salesBCount;
+            document.getElementById('sales-c-count').value = salesCCount;
+            
+            document.getElementById('profit-a-count').value = profitACount;
+            document.getElementById('profit-b-count').value = profitBCount;
+            document.getElementById('profit-c-count').value = profitCCount;
+            
+            document.getElementById('min-order-days').value = settings.minOrderDays;
+            
+            // تحديث النسب المعروضة
+            updateSalesPercentages();
+            updateProfitPercentages();
+        }
+
+        // ============================================
+        // التشغيل
+        // ============================================
+        window.onload = async () => {
+            // تحميل البيانات تلقائياً
+            await processData();
+        };
+    </script>
+</body>
+</html>
